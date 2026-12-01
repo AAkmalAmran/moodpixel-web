@@ -1,0 +1,45 @@
+name: CI - Automated Test
+
+# Run on every push to main and on every pull request targeting main.
+# You can also run it manually from the Actions tab (workflow_dispatch).
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      # Empty-project friendly: each check below is skipped (with a
+      # warning) while its file does not exist yet, so CI stays green
+      # during setup. As soon as the file is added, the check runs
+      # for real and a failure will turn CI red.
+
+      - name: Check JavaScript syntax (app.js)
+        run: |
+          if [ -f app.js ]; then
+            node --check app.js
+          else
+            echo "::warning::app.js not found yet — skipping syntax check."
+          fi
+
+      - name: Run automated tests
+        run: |
+          if [ -f package.json ]; then
+            npm test
+          else
+            echo "::warning::package.json not found yet — skipping tests."
+            echo "Add package.json with \"test\": \"node --test\" to enable tests."
+          fi
