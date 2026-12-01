@@ -1,0 +1,54 @@
+name: Deploy MoodPixel to GitHub Pages
+
+# Deploy on every push to main. You can also run it manually
+# from the Actions tab (workflow_dispatch).
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+# Permissions GitHub Pages needs to publish the site.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Allow only one deployment at a time.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up GitHub Pages
+        uses: actions/configure-pages@v5
+
+      # Empty-project friendly: if index.html does not exist yet,
+      # deploy a temporary placeholder page instead of failing.
+      # The placeholder only exists in this run — it is not committed
+      # to the repository — and it disappears automatically once a
+      # real index.html is added.
+      - name: Ensure there is a page to deploy
+        run: |
+          if [ ! -f index.html ]; then
+            echo "::warning::index.html not found yet — deploying a temporary placeholder page."
+            printf '<!doctype html><html><head><meta charset="utf-8"><title>MoodPixel</title></head><body><h1>MoodPixel</h1><p>Coming soon — project setup in progress.</p></body></html>' > index.html
+          fi
+
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
