@@ -1,0 +1,512 @@
+<!DOCTYPE html><html lang="id"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>MoodPixel — Jurnal Suasana Hati Harian</title>
+<!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<!-- Tailwind CSS v3 with Forms & Container Queries plugins -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Tailwind Configuration -->
+<script data-purpose="tailwind-config">
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            brand: {
+              emerald: '#109868',
+              cerulean: '#0284C7',
+              ochre: '#D97706',
+              indigo: '#6366F1',
+              rose: '#E11D48',
+              surface: '#F8FAFC',
+              dark: '#0F172A',
+              border: '#E2E8F0',
+            }
+          }
+        }
+      }
+    };
+  </script>
+<!-- Custom CSS for tactile textures & patterns -->
+<style data-purpose="custom-patterns">
+    /* Subtle diagonal stripe pattern for future/locked days */
+    .bg-stripe-future {
+      background-color: #F8FAFC;
+      background-image: repeating-linear-gradient(
+        -45deg,
+        rgba(226, 232, 240, 0.45),
+        rgba(226, 232, 240, 0.45) 6px,
+        rgba(248, 250, 252, 0.9) 6px,
+        rgba(248, 250, 252, 0.9) 12px
+      );
+    }
+
+    /* Selected tile focus ring matching design reference */
+    .tile-selected-ring {
+      box-shadow: 0 0 0 2.5px #FFFFFF, 0 0 0 5px #0F172A;
+    }
+
+    /* Tooltip arrow */
+    .tooltip-arrow::after {
+      content: '';
+      position: absolute;
+      bottom: -6px;
+      left: 36px;
+      width: 12px;
+      height: 12px;
+      background-color: #0F172A;
+      transform: rotate(45deg);
+      border-radius: 2px;
+    }
+  </style>
+</head>
+<body class="bg-[#F8FAFC] font-sans text-slate-800 antialiased min-h-screen flex flex-col p-4 md:p-8 lg:p-10 selection:bg-slate-200">
+<!-- BEGIN: ApplicationWrapper -->
+<div class="max-w-[1360px] w-full mx-auto flex flex-col gap-6">
+<!-- BEGIN: MainHeader -->
+<header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2" data-purpose="app-header">
+<!-- Left side: Brand Icon & Title -->
+<div class="flex items-center gap-3.5">
+<!-- 2x2 Rounded Pixel Brand Icon -->
+<div aria-hidden="true" class="w-11 h-11 bg-white rounded-xl p-1.5 shadow-sm border border-slate-200 grid grid-cols-2 gap-1 flex-shrink-0">
+<div class="bg-[#109868] rounded-[4px]"></div>
+<div class="bg-[#0284C7] rounded-[4px]"></div>
+<div class="bg-[#D97706] rounded-[4px]"></div>
+<div class="bg-[#E11D48] rounded-[4px]"></div>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<h1 class="text-xl md:text-2xl font-extrabold tracking-tight text-slate-900 leading-none">MoodPixel</h1>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-slate-100 text-slate-600 border border-slate-200/80">v1.0 • Demo</span>
+</div>
+<p class="text-xs md:text-sm text-slate-500 font-medium mt-1">Jurnal suasana hati harian dalam satu piksel warna</p>
+</div>
+</div>
+<!-- Right side: Status and Control Actions -->
+<div class="flex items-center gap-3 self-start sm:self-center">
+<!-- Live Status Pill -->
+<div class="flex items-center gap-2 px-3.5 py-1.5 bg-white border border-slate-200/90 rounded-full shadow-sm text-xs font-medium text-slate-700">
+<span class="relative flex h-2 w-2">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2 w-2 bg-[#109868]"></span>
+</span>
+<span class="text-slate-500">Hari ini:</span>
+<span class="font-mono font-semibold text-slate-800">1 Des 2026</span>
+</div>
+<!-- Reset Button -->
+<button class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl shadow-sm text-xs font-semibold text-slate-700 transition active:scale-[0.98]" type="button">
+<svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+<path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span>Reset Demo Data</span>
+</button>
+</div>
+</header>
+<!-- END: MainHeader -->
+<!-- BEGIN: BentoGridContainer -->
+<main class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start" data-purpose="main-bento-grid">
+<!-- BEGIN: LeftColumnCalendar -->
+<section class="lg:col-span-8 bg-white border border-slate-200/90 rounded-[20px] shadow-sm p-6 sm:p-7 flex flex-col gap-6 relative" data-purpose="calendar-insights-card">
+<!-- Top Navigation Row -->
+<div class="flex items-center justify-between flex-wrap gap-3 pb-1">
+<div>
+<span class="font-mono text-[11px] font-bold tracking-widest text-slate-400 uppercase">KALENDER PIKSEL</span>
+<h2 class="text-xl md:text-2xl font-extrabold text-slate-900 tracking-tight mt-0.5">November 2026</h2>
+</div>
+<!-- Segmented Navigation Pill -->
+<div class="inline-flex items-center bg-slate-50 p-1 border border-slate-200 rounded-xl shadow-inner">
+<button aria-label="Bulan Sebelumnya" class="p-1.5 hover:bg-white rounded-lg text-slate-600 hover:text-slate-900 transition shadow-none hover:shadow-sm" type="button">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+<path d="M15 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</button>
+<span class="px-3 py-1 text-xs font-semibold text-slate-700 bg-white rounded-lg shadow-sm border border-slate-200/60 cursor-default">Hari Ini</span>
+<button aria-label="Bulan Berikutnya" class="p-1.5 hover:bg-white rounded-lg text-slate-600 hover:text-slate-900 transition shadow-none hover:shadow-sm" type="button">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+<path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</button>
+</div>
+</div>
+<!-- 7-Column Pixel Grid Area -->
+<div class="relative">
+<!-- Day of Week Headers -->
+<div class="grid grid-cols-7 gap-2.5 sm:gap-3.5 mb-2.5 text-center font-semibold text-[11px] sm:text-xs tracking-wider text-slate-400">
+<div>SEN</div>
+<div>SEL</div>
+<div>RAB</div>
+<div>KAM</div>
+<div>JUM</div>
+<div>SAB</div>
+<div class="text-rose-600 font-bold">MIN</div>
+</div>
+<!-- Days Grid (November 2026: 1st on Sunday, row 1 starts with 6 blank offsets) -->
+<div class="grid grid-cols-7 gap-2.5 sm:gap-3.5" data-purpose="calendar-day-cells">
+<!-- Row 1: Blank spacers for Sen - Sab before Sunday 1st Nov -->
+<div class="aspect-square"></div>
+<div class="aspect-square"></div>
+<div class="aspect-square"></div>
+<div class="aspect-square"></div>
+<div class="aspect-square"></div>
+<div class="aspect-square"></div>
+<!-- Day 1: Sangat Senang (Emerald) -->
+<button class="aspect-square rounded-[14px] bg-[#109868] hover:scale-[1.04] transition-all flex flex-col items-center justify-center text-white relative shadow-sm group" type="button">
+<span class="font-mono text-sm sm:text-base font-bold leading-none">1</span>
+<span class="w-1.5 h-1.5 rounded-full bg-white/90 mt-1"></span>
+</button>
+<!-- Row 2: Days 2 to 8 -->
+<!-- Day 2: Cerulean -->
+<button class="aspect-square rounded-[14px] bg-[#0284C7] hover:scale-[1.04] transition-all flex flex-col items-center justify-center text-white relative shadow-sm" type="button">
+<span class="font-mono text-sm sm:text-base font-bold leading-none">2</span>
+<span class="w-1.5 h-1.5 rounded-full bg-white/90 mt-1"></span>
+</button>
+<!-- Day 3: Ochre -->
+<button class="aspect-square rounded-[14px] bg-[#D97706] hover:scale-[1.04] transition-all flex flex-col items-center justify-center text-white relative shadow-sm" type="button">
+<span class="font-mono text-sm sm:text-base font-bold leading-none">3</span>
+<span class="w-1.5 h-1.5 rounded-full bg-white/90 mt-1"></span>
+</button>
+<!-- Day 4: Indigo (Anchor for Tooltip) -->
+<button class="aspect-square rounded-[14px] bg-[#6366F1] hover:scale-[1.04] transition-all flex flex-col items-center justify-center text-white relative shadow-sm z-10" type="button">
+<span class="font-mono text-sm sm:text-base font-bold leading-none">4</span>
+<span class="w-1.5 h-1.5 rounded-full bg-white/90 mt-1"></span>
+</button>
+<!-- Day 5: Rose -->
+<button class="aspect-square rounded-[14px] bg-[#E11D48] hover:scale-[1.04] transition-all flex flex-col items-center justify-center text-white relative shadow-sm" type="button">
+<span class="font-mono text-sm sm:text-base font-bold leading-none">5</span>
+<span class="w-1.5 h-1.5 rounded-full bg-white/90 mt-1"></span>
+</button>
+<!-- Day 6: Cerulean -->
+<button class="aspect-square rounded-[14px] bg-[#0284C7] hover:scale-[1.04] transition-all flex flex-col items-center justify-center text-white relative shadow-sm" type="button">
+<span class="font-mono text-sm sm:text-base font-bold leading-none">6</span>
+<span class="w-1.5 h-1.5 rounded-full bg-white/90 mt-1"></span>
+</button>
+<!-- Day 7: Active/Selected tile with dark ring -->
+<button class="aspect-square rounded-[14px] bg-[#109868] tile-selected-ring hover:scale-[1.04] transition-all flex flex-col items-center justify-center text-white relative shadow-sm z-20" type="button">
+<span class="font-mono text-sm sm:text-base font-bold leading-none">7</span>
+<span class="w-1.5 h-1.5 rounded-full bg-white/90 mt-1"></span>
+</button>
+<!-- Day 8: Cerulean -->
+<button class="aspect-square rounded-[14px] bg-[#0284C7] hover:scale-[1.04] transition-all flex flex-col items-center justify-center text-white relative shadow-sm" type="button">
+<span class="font-mono text-sm sm:text-base font-bold leading-none">8</span>
+<span class="w-1.5 h-1.5 rounded-full bg-white/90 mt-1"></span>
+</button>
+<!-- Row 3: Days 9 to 15 -->
+<!-- Day 9: Ochre -->
+<button class="aspect-square rounded-[14px] bg-[#D97706] hover:scale-[1.04] transition-all flex flex-col items-center justify-center text-white relative shadow-sm" type="button">
+<span class="font-mono text-sm sm:text-base font-bold leading-none">9</span>
+<span class="w-1.5 h-1.5 rounded-full bg-white/90 mt-1"></span>
+</button>
+<!-- Day 10: Cerulean -->
+<button class="aspect-square rounded-[14px] bg-[#0284C7] hover:scale-[1.04] transition-all flex flex-col items-center justify-center text-white relative shadow-sm" type="button">
+<span class="font-mono text-sm sm:text-base font-bold leading-none">10</span>
+<span class="w-1.5 h-1.5 rounded-full bg-white/90 mt-1"></span>
+</button>
+<!-- Day 11: Emerald -->
+<button class="aspect-square rounded-[14px] bg-[#109868] hover:scale-[1.04] transition-all flex flex-col items-center justify-center text-white relative shadow-sm" type="button">
+<span class="font-mono text-sm sm:text-base font-bold leading-none">11</span>
+<span class="w-1.5 h-1.5 rounded-full bg-white/90 mt-1"></span>
+</button>
+<!-- Day 12: Indigo -->
+<button class="aspect-square rounded-[14px] bg-[#6366F1] hover:scale-[1.04] transition-all flex flex-col items-center justify-center text-white relative shadow-sm" type="button">
+<span class="font-mono text-sm sm:text-base font-bold leading-none">12</span>
+<span class="w-1.5 h-1.5 rounded-full bg-white/90 mt-1"></span>
+</button>
+<!-- Day 13: Empty / Untracked past tile -->
+<button class="aspect-square rounded-[14px] bg-white border border-slate-200 hover:border-slate-300 transition-all flex flex-col items-center justify-center text-slate-500 relative shadow-sm" type="button">
+<span class="font-mono text-sm sm:text-base font-medium leading-none">13</span>
+</button>
+<!-- Day 14: Emerald -->
+<button class="aspect-square rounded-[14px] bg-[#109868] hover:scale-[1.04] transition-all flex flex-col items-center justify-center text-white relative shadow-sm" type="button">
+<span class="font-mono text-sm sm:text-base font-bold leading-none">14</span>
+<span class="w-1.5 h-1.5 rounded-full bg-white/90 mt-1"></span>
+</button>
+<!-- Day 15: Cerulean -->
+<button class="aspect-square rounded-[14px] bg-[#0284C7] hover:scale-[1.04] transition-all flex flex-col items-center justify-center text-white relative shadow-sm" type="button">
+<span class="font-mono text-sm sm:text-base font-bold leading-none">15</span>
+<span class="w-1.5 h-1.5 rounded-full bg-white/90 mt-1"></span>
+</button>
+<!-- Row 4: Days 16 to 22 -->
+<!-- Day 16: Ochre -->
+<button class="aspect-square rounded-[14px] bg-[#D97706] hover:scale-[1.04] transition-all flex flex-col items-center justify-center text-white relative shadow-sm" type="button">
+<span class="font-mono text-sm sm:text-base font-bold leading-none">16</span>
+<span class="w-1.5 h-1.5 rounded-full bg-white/90 mt-1"></span>
+</button>
+<!-- Day 17: Rose -->
+<button class="aspect-square rounded-[14px] bg-[#E11D48] hover:scale-[1.04] transition-all flex flex-col items-center justify-center text-white relative shadow-sm" type="button">
+<span class="font-mono text-sm sm:text-base font-bold leading-none">17</span>
+<span class="w-1.5 h-1.5 rounded-full bg-white/90 mt-1"></span>
+</button>
+<!-- Day 18: Indigo -->
+<button class="aspect-square rounded-[14px] bg-[#6366F1] hover:scale-[1.04] transition-all flex flex-col items-center justify-center text-white relative shadow-sm" type="button">
+<span class="font-mono text-sm sm:text-base font-bold leading-none">18</span>
+<span class="w-1.5 h-1.5 rounded-full bg-white/90 mt-1"></span>
+</button>
+<!-- Day 19: Cerulean -->
+<button class="aspect-square rounded-[14px] bg-[#0284C7] hover:scale-[1.04] transition-all flex flex-col items-center justify-center text-white relative shadow-sm" type="button">
+<span class="font-mono text-sm sm:text-base font-bold leading-none">19</span>
+<span class="w-1.5 h-1.5 rounded-full bg-white/90 mt-1"></span>
+</button>
+<!-- Day 20: Emerald -->
+<button class="aspect-square rounded-[14px] bg-[#109868] hover:scale-[1.04] transition-all flex flex-col items-center justify-center text-white relative shadow-sm" type="button">
+<span class="font-mono text-sm sm:text-base font-bold leading-none">20</span>
+<span class="w-1.5 h-1.5 rounded-full bg-white/90 mt-1"></span>
+</button>
+<!-- Day 21: Cerulean -->
+<button class="aspect-square rounded-[14px] bg-[#0284C7] hover:scale-[1.04] transition-all flex flex-col items-center justify-center text-white relative shadow-sm" type="button">
+<span class="font-mono text-sm sm:text-base font-bold leading-none">21</span>
+<span class="w-1.5 h-1.5 rounded-full bg-white/90 mt-1"></span>
+</button>
+<!-- Day 22: Ochre -->
+<button class="aspect-square rounded-[14px] bg-[#D97706] hover:scale-[1.04] transition-all flex flex-col items-center justify-center text-white relative shadow-sm" type="button">
+<span class="font-mono text-sm sm:text-base font-bold leading-none">22</span>
+<span class="w-1.5 h-1.5 rounded-full bg-white/90 mt-1"></span>
+</button>
+<!-- Row 5: Days 23 to 29 -->
+<!-- Day 23: Cerulean -->
+<button class="aspect-square rounded-[14px] bg-[#0284C7] hover:scale-[1.04] transition-all flex flex-col items-center justify-center text-white relative shadow-sm" type="button">
+<span class="font-mono text-sm sm:text-base font-bold leading-none">23</span>
+<span class="w-1.5 h-1.5 rounded-full bg-white/90 mt-1"></span>
+</button>
+<!-- Day 24: Emerald -->
+<button class="aspect-square rounded-[14px] bg-[#109868] hover:scale-[1.04] transition-all flex flex-col items-center justify-center text-white relative shadow-sm" type="button">
+<span class="font-mono text-sm sm:text-base font-bold leading-none">24</span>
+<span class="w-1.5 h-1.5 rounded-full bg-white/90 mt-1"></span>
+</button>
+<!-- Days 25 - 30: Locked / Future Days -->
+<div class="aspect-square rounded-[14px] bg-stripe-future border border-dashed border-slate-200/80 flex items-center justify-center text-slate-400 font-mono text-xs sm:text-sm font-semibold select-none">
+              25
+            </div>
+<div class="aspect-square rounded-[14px] bg-stripe-future border border-dashed border-slate-200/80 flex items-center justify-center text-slate-400 font-mono text-xs sm:text-sm font-semibold select-none">
+              26
+            </div>
+<div class="aspect-square rounded-[14px] bg-stripe-future border border-dashed border-slate-200/80 flex items-center justify-center text-slate-400 font-mono text-xs sm:text-sm font-semibold select-none">
+              27
+            </div>
+<div class="aspect-square rounded-[14px] bg-stripe-future border border-dashed border-slate-200/80 flex items-center justify-center text-slate-400 font-mono text-xs sm:text-sm font-semibold select-none">
+              28
+            </div>
+<div class="aspect-square rounded-[14px] bg-stripe-future border border-dashed border-slate-200/80 flex items-center justify-center text-slate-400 font-mono text-xs sm:text-sm font-semibold select-none">
+              29
+            </div>
+<!-- Row 6: Day 30 + blank trailing spacers -->
+<div class="aspect-square rounded-[14px] bg-stripe-future border border-dashed border-slate-200/80 flex items-center justify-center text-slate-400 font-mono text-xs sm:text-sm font-semibold select-none">
+              30
+            </div>
+<div class="aspect-square"></div>
+<div class="aspect-square"></div>
+<div class="aspect-square"></div>
+<div class="aspect-square"></div>
+<div class="aspect-square"></div>
+<div class="aspect-square"></div>
+</div>
+<!-- Realistic Dark Tooltip (Anchored as in reference image over day 4/11 area) -->
+<div class="absolute top-[21%] left-[28%] sm:left-[30%] -translate-y-full mb-2 z-30 w-56 bg-[#0F172A] text-white p-3 rounded-2xl shadow-xl tooltip-arrow pointer-events-none transform transition" data-purpose="mood-detail-tooltip"><div class="flex items-center justify-between pb-1.5 border-b border-slate-800"><span class="font-mono text-[11px] font-medium text-slate-300">Rabu, 4 Nov 2026</span><span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30"><span class="w-1.5 h-1.5 rounded-full bg-[#6366F1]"></span>Lelah</span></div><p class="text-xs text-slate-200 italic mt-2 leading-relaxed">“Kurang tidur karena begadang beresin dokumentasi teknis.”</p></div>
+</div>
+<!-- Hairline Divider -->
+<hr class="border-t border-slate-100 my-1">
+<!-- Bottom Insights & Legend Area -->
+<div class="flex flex-col gap-4" data-purpose="calendar-bottom-summary">
+<!-- Interactive Mood Legend Filter Bar -->
+<div class="flex flex-wrap items-center gap-2" data-purpose="mood-legend-bar">
+<!-- Filter Pill: Sangat Senang -->
+<button class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 text-xs font-semibold text-slate-700 transition" type="button">
+<span class="w-2.5 h-2.5 rounded-full bg-[#109868]"></span>
+<span>Sangat Senang</span>
+<span class="font-mono text-[11px] px-1.5 py-0.2 rounded bg-white text-slate-500 border border-slate-200">5</span>
+</button>
+<!-- Filter Pill: Tenang / Baik -->
+<button class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 text-xs font-semibold text-slate-700 transition" type="button">
+<span class="w-2.5 h-2.5 rounded-full bg-[#0284C7]"></span>
+<span>Tenang / Baik</span>
+<span class="font-mono text-[11px] px-1.5 py-0.2 rounded bg-white text-slate-500 border border-slate-200">9</span>
+</button>
+<!-- Filter Pill: Biasa Saja -->
+<button class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 text-xs font-semibold text-slate-700 transition" type="button">
+<span class="w-2.5 h-2.5 rounded-full bg-[#D97706]"></span>
+<span>Biasa Saja</span>
+<span class="font-mono text-[11px] px-1.5 py-0.2 rounded bg-white text-slate-500 border border-slate-200">4</span>
+</button>
+<!-- Filter Pill: Lelah -->
+<button class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 text-xs font-semibold text-slate-700 transition" type="button">
+<span class="w-2.5 h-2.5 rounded-full bg-[#6366F1]"></span>
+<span>Lelah</span>
+<span class="font-mono text-[11px] px-1.5 py-0.2 rounded bg-white text-slate-500 border border-slate-200">3</span>
+</button>
+<!-- Filter Pill: Stres / Sedih -->
+<button class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 text-xs font-semibold text-slate-700 transition" type="button">
+<span class="w-2.5 h-2.5 rounded-full bg-[#E11D48]"></span>
+<span>Stres / Sedih</span>
+<span class="font-mono text-[11px] px-1.5 py-0.2 rounded bg-white text-slate-500 border border-slate-200">3</span>
+</button>
+</div>
+<!-- Monthly Summary Strip -->
+<div class="bg-slate-50/70 border border-slate-200/70 rounded-xl p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs">
+<div class="flex flex-wrap items-center gap-4 text-slate-600">
+<div class="flex items-center gap-1.5">
+<span class="text-slate-400 font-medium">Total Terisi:</span>
+<span class="font-mono font-bold text-slate-800">24/30 hari</span>
+<span class="text-emerald-700 font-semibold bg-emerald-50 px-1.5 py-0.5 rounded text-[10px] border border-emerald-200">80%</span>
+</div>
+<div class="hidden sm:block h-3 w-px bg-slate-200"></div>
+<div class="flex items-center gap-1.5">
+<span class="text-slate-400 font-medium">Mood Dominan:</span>
+<span class="inline-flex items-center gap-1 font-semibold text-slate-800">
+<span class="w-2 h-2 rounded-full bg-[#0284C7]"></span>
+                  Tenang / Baik (37.5%)
+                </span>
+</div>
+</div>
+<!-- Progress distribution bar -->
+<div class="w-full md:w-56 h-2 rounded-full bg-slate-200 overflow-hidden flex" title="Distribusi Mood Bulan Ini">
+<div class="h-full bg-[#109868]" style="width: 21%" title="Sangat Senang (21%)"></div>
+<div class="h-full bg-[#0284C7]" style="width: 37.5%" title="Tenang / Baik (37.5%)"></div>
+<div class="h-full bg-[#D97706]" style="width: 16.5%" title="Biasa Saja (16.5%)"></div>
+<div class="h-full bg-[#6366F1]" style="width: 12.5%" title="Lelah (12.5%)"></div>
+<div class="h-full bg-[#E11D48]" style="width: 12.5%" title="Stres / Sedih (12.5%)"></div>
+</div>
+</div>
+</div>
+</section>
+<!-- END: LeftColumnCalendar -->
+<!-- BEGIN: RightColumnEditor -->
+<aside class="lg:col-span-4 bg-white border border-slate-200/90 rounded-[20px] shadow-sm p-6 sm:p-7 flex flex-col gap-6" data-purpose="mood-entry-editor-card">
+<!-- Header Info -->
+<div>
+<span class="font-mono text-[11px] font-bold tracking-widest text-slate-400 uppercase">CATATAN HARIAN</span>
+<h2 class="text-lg md:text-xl font-extrabold text-slate-900 tracking-tight mt-0.5 flex items-center justify-between">
+<span>Sabtu, 7 November 2026</span>
+<span class="text-[11px] font-mono font-medium px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Hari ke-7</span>
+</h2>
+</div>
+<!-- Section 1: Mood Selector -->
+<div class="space-y-2.5" data-purpose="mood-selector-group">
+<label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+            Pilih Suasana Hati
+          </label>
+<div aria-label="Pilihan Suasana Hati" class="grid grid-cols-1 gap-2" role="radiogroup">
+<!-- Option 1: Sangat Senang (Active) -->
+<button aria-checked="true" class="w-full flex items-center justify-between p-3 rounded-xl border-2 border-slate-900 bg-slate-50/50 shadow-sm transition hover:bg-slate-50 text-left" role="radio" type="button">
+<div class="flex items-center gap-3">
+<span class="w-5 h-5 rounded-lg bg-[#109868] shadow-sm flex items-center justify-center flex-shrink-0">
+<span class="w-2 h-2 rounded-full bg-white/90"></span>
+</span>
+<span class="text-xs sm:text-sm font-bold text-slate-900">Sangat Senang</span>
+</div>
+<span class="w-5 h-5 rounded-full bg-slate-900 flex items-center justify-center text-white">
+<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+<path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</span>
+</button>
+<!-- Option 2: Tenang / Baik -->
+<button aria-checked="false" class="w-full flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/60 transition text-left" role="radio" type="button">
+<div class="flex items-center gap-3">
+<span class="w-5 h-5 rounded-lg bg-[#0284C7] shadow-sm flex items-center justify-center flex-shrink-0">
+<span class="w-2 h-2 rounded-full bg-white/90"></span>
+</span>
+<span class="text-xs sm:text-sm font-semibold text-slate-700">Tenang / Baik</span>
+</div>
+</button>
+<!-- Option 3: Biasa Saja -->
+<button aria-checked="false" class="w-full flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/60 transition text-left" role="radio" type="button">
+<div class="flex items-center gap-3">
+<span class="w-5 h-5 rounded-lg bg-[#D97706] shadow-sm flex items-center justify-center flex-shrink-0">
+<span class="w-2 h-2 rounded-full bg-white/90"></span>
+</span>
+<span class="text-xs sm:text-sm font-semibold text-slate-700">Biasa Saja</span>
+</div>
+</button>
+<!-- Option 4: Lelah -->
+<button aria-checked="false" class="w-full flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/60 transition text-left" role="radio" type="button">
+<div class="flex items-center gap-3">
+<span class="w-5 h-5 rounded-lg bg-[#6366F1] shadow-sm flex items-center justify-center flex-shrink-0">
+<span class="w-2 h-2 rounded-full bg-white/90"></span>
+</span>
+<span class="text-xs sm:text-sm font-semibold text-slate-700">Lelah</span>
+</div>
+</button>
+<!-- Option 5: Stres / Sedih -->
+<button aria-checked="false" class="w-full flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/60 transition text-left" role="radio" type="button">
+<div class="flex items-center gap-3">
+<span class="w-5 h-5 rounded-lg bg-[#E11D48] shadow-sm flex items-center justify-center flex-shrink-0">
+<span class="w-2 h-2 rounded-full bg-white/90"></span>
+</span>
+<span class="text-xs sm:text-sm font-semibold text-slate-700">Stres / Sedih</span>
+</div>
+</button>
+</div>
+</div>
+<!-- Section 2: Micro-Journal Note -->
+<div class="space-y-2">
+<div class="flex items-center justify-between">
+<label class="text-xs font-bold text-slate-700 uppercase tracking-wider" for="journal-note-input">
+              Catatan Singkat <span class="text-slate-400 font-normal lowercase">(opsional)</span>
+</label>
+<span class="font-mono text-[11px] text-slate-400 font-medium" id="char-counter">68/140</span>
+</div>
+<div class="relative">
+<textarea class="w-full rounded-xl border-slate-200 text-slate-800 text-xs sm:text-sm focus:border-slate-900 focus:ring-slate-900 placeholder:text-slate-400 resize-none transition shadow-sm p-3 leading-relaxed" id="journal-note-input" maxlength="140" placeholder="Apa yang membuatmu merasakan hal ini hari ini?" rows="3">Selesai presentasi proyek kampus dan nongkrong bareng teman.</textarea>
+</div>
+<p class="text-[11px] text-slate-400 flex items-center gap-1.5 pt-0.5">
+<svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span>Tersimpan otomatis ke penyimpanan lokal demo.</span>
+</p>
+</div>
+<!-- Section 3: Action Buttons -->
+<div class="pt-2 flex flex-col gap-2 mt-auto">
+<!-- Primary Save Button -->
+<button class="w-full py-3 px-4 bg-[#0F172A] hover:bg-slate-800 active:scale-[0.99] text-white rounded-xl text-xs sm:text-sm font-semibold tracking-wide shadow-md transition flex items-center justify-center gap-2" type="button">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+<path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span>Simpan Entri Suasana Hati</span>
+</button>
+<!-- Secondary/Destructive Ghost Button -->
+<button class="w-full py-2.5 px-4 bg-transparent hover:bg-rose-50 text-rose-600 hover:text-rose-700 rounded-xl text-xs font-semibold transition border border-transparent hover:border-rose-200 flex items-center justify-center gap-1.5" type="button">
+<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+<path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span>Hapus Entri Hari Ini</span>
+</button>
+</div>
+</aside>
+<!-- END: RightColumnEditor -->
+</main>
+<!-- END: BentoGridContainer -->
+<!-- BEGIN: FooterMetadata -->
+<footer class="text-center py-4 text-xs text-slate-400 font-medium" data-purpose="app-footer">
+      MoodPixel • Desain antarmuka jurnal visual mikro terinspirasi dari pola piksel suasana hati.
+    </footer>
+<!-- END: FooterMetadata -->
+</div>
+<!-- END: ApplicationWrapper -->
+<!-- BEGIN: InteractiveScripts -->
+<script data-purpose="ui-interactivity">
+    // Interactive Character Count for Textarea
+    const textarea = document.getElementById('journal-note-input');
+    const charCounter = document.getElementById('char-counter');
+
+    if (textarea && charCounter) {
+      textarea.addEventListener('input', (e) => {
+        const currentLength = e.target.value.length;
+        charCounter.textContent = `${currentLength}/140`;
+        if (currentLength >= 130) {
+          charCounter.classList.add('text-amber-600');
+        } else {
+          charCounter.classList.remove('text-amber-600');
+        }
+      });
+    }
+  </script>
+<!-- END: InteractiveScripts -->
+
+
+</body></html>
