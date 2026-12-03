@@ -1,0 +1,9 @@
+{
+  "name": "moodpixel-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Jurnal suasana hati harian dalam satu piksel warna",
+  "scripts": {
+    "test": "node --test"
+  }
+}
