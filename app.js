@@ -538,6 +538,517 @@ function resetDemoData(storage, todayKey = formatDateKey(new Date())) {
   };
 }
 
+if (typeof document !== 'undefined') {
+  const initMoodPixelApp = () => {
+    const todayDateLabelEl = document.getElementById('today-date-label');
+    const resetDemoBtn = document.getElementById('reset-demo-btn');
+    const monthHeadingEl = document.getElementById('month-heading');
+    const prevMonthBtn = document.getElementById('prev-month-btn');
+    const todayBtn = document.getElementById('today-btn');
+    const nextMonthBtn = document.getElementById('next-month-btn');
+    const calendarStageEl = document.getElementById('calendar-stage');
+    const calendarGridEl = document.getElementById('calendar-grid');
+    const tooltipEl = document.getElementById('day-tooltip');
+    const tooltipDateEl = document.getElementById('tooltip-date');
+    const tooltipMoodDotEl = document.getElementById('tooltip-mood-dot');
+    const tooltipMoodLabelEl = document.getElementById('tooltip-mood-label');
+    const tooltipNoteEl = document.getElementById('tooltip-note');
+    const editorCardEl = document.getElementById('editor-card');
+    const editorDateHeadingEl = document.getElementById('editor-date-heading');
+    const entryFormEl = document.getElementById('entry-form');
+    const moodOptionsEl = document.getElementById('mood-options');
+    const noteInputEl = document.getElementById('note-input');
+    const charCounterEl = document.getElementById('char-counter');
+    const formErrorEl = document.getElementById('form-error');
+    const deleteBtn = document.getElementById('delete-btn');
+
+    if (
+      !calendarGridEl ||
+      !entryFormEl ||
+      !moodOptionsEl ||
+      !noteInputEl ||
+      !charCounterEl
+    ) {
+      return;
+    }
+
+    const now = new Date();
+    const todayKey = formatDateKey(now);
+    const todayYear = now.getFullYear();
+    const todayMonthIndex = now.getMonth();
+
+    const state = {
+      todayKey,
+      viewYear: todayYear,
+      viewMonthIndex: todayMonthIndex,
+      selectedDateKey: todayKey,
+      selectedMood: null,
+      entries: loadEntries(window.localStorage, todayKey),
+      lastValidNote: '',
+      activeTooltipDateKey: null,
+    };
+
+    const showError = (message) => {
+      if (!message) {
+        formErrorEl.textContent = '';
+        formErrorEl.hidden = true;
+        return;
+      }
+      formErrorEl.textContent = message;
+      formErrorEl.hidden = false;
+    };
+
+    const updateCharCounter = (text) => {
+      const length = getNoteLength(text);
+      charCounterEl.textContent = `${length}/${MAX_NOTE_LENGTH}`;
+      charCounterEl.classList.toggle('char-counter--warn', length >= 120);
+    };
+
+    const hideTooltip = () => {
+      state.activeTooltipDateKey = null;
+      tooltipEl.classList.remove('is-visible');
+      tooltipEl.hidden = true;
+    };
+
+    const positionTooltip = (tileEl) => {
+      if (!calendarStageEl || !tileEl || tooltipEl.hidden) {
+        return;
+      }
+      const stageRect = calendarStageEl.getBoundingClientRect();
+      const tileRect = tileEl.getBoundingClientRect();
+      const tooltipWidth = tooltipEl.offsetWidth;
+      const tooltipHeight = tooltipEl.offsetHeight;
+      const tileCenterX = tileRect.left - stageRect.left + tileRect.width / 2;
+      const minLeft = 8;
+      const maxLeft = Math.max(minLeft, stageRect.width - tooltipWidth - 8);
+      const clampedLeft = Math.min(Math.max(tileCenterX - tooltipWidth / 2, minLeft), maxLeft);
+
+      const spaceAbove = tileRect.top - stageRect.top;
+      let placement = 'top';
+      let top = tileRect.top - stageRect.top - tooltipHeight - 10;
+      if (spaceAbove < tooltipHeight + 14) {
+        placement = 'bottom';
+        top = tileRect.bottom - stageRect.top + 10;
+      }
+
+      const arrowLeft = Math.min(Math.max(tileCenterX - clampedLeft, 18), tooltipWidth - 18);
+      tooltipEl.dataset.placement = placement;
+      tooltipEl.style.left = `${clampedLeft}px`;
+      tooltipEl.style.top = `${top}px`;
+      tooltipEl.style.setProperty('--arrow-left', `${arrowLeft}px`);
+    };
+
+    const showTooltipForTile = (tileEl, dateKey) => {
+      const entry = state.entries[dateKey];
+      if (!entry || !MOOD_MAP[entry.mood]) {
+        hideTooltip();
+        return;
+      }
+      const moodMeta = MOOD_MAP[entry.mood];
+      state.activeTooltipDateKey = dateKey;
+      tooltipDateEl.textContent = formatIndonesianDate(dateKey);
+      tooltipMoodDotEl.style.backgroundColor = moodMeta.color;
+      tooltipMoodLabelEl.textContent = moodMeta.label;
+
+      if (entry.note && entry.note.length > 0) {
+        tooltipNoteEl.textContent = `"${entry.note}"`;
+        tooltipNoteEl.classList.remove('tooltip-note--empty');
+      } else {
+        tooltipNoteEl.textContent = 'Tidak ada catatan singkat';
+        tooltipNoteEl.classList.add('tooltip-note--empty');
+      }
+
+      tooltipEl.hidden = false;
+      positionTooltip(tileEl);
+      tooltipEl.classList.add('is-visible');
+    };
+
+    const renderMoodOptions = () => {
+      moodOptionsEl.innerHTML = '';
+      MOODS.forEach((mood, index) => {
+        const optionBtn = document.createElement('button');
+        optionBtn.type = 'button';
+        optionBtn.className = 'mood-option';
+        optionBtn.setAttribute('role', 'radio');
+        optionBtn.dataset.moodId = mood.id;
+        optionBtn.dataset.index = String(index);
+        optionBtn.style.setProperty('--mood-soft-bg', mood.softBg);
+        optionBtn.setAttribute(
+          'aria-checked',
+          state.selectedMood === mood.id ? 'true' : 'false'
+        );
+
+        const mainWrap = document.createElement('span');
+        mainWrap.className = 'mood-option-main';
+
+        const swatch = document.createElement('span');
+        swatch.className = 'mood-swatch';
+        swatch.style.backgroundColor = mood.color;
+        swatch.setAttribute('aria-hidden', 'true');
+
+        const label = document.createElement('span');
+        label.className = 'mood-label';
+        label.textContent = mood.label;
+
+        mainWrap.appendChild(swatch);
+        mainWrap.appendChild(label);
+
+        const checkBadge = document.createElement('span');
+        checkBadge.className = 'mood-check';
+        checkBadge.setAttribute('aria-hidden', 'true');
+        checkBadge.innerHTML =
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>';
+
+        optionBtn.appendChild(mainWrap);
+        optionBtn.appendChild(checkBadge);
+
+        optionBtn.addEventListener('click', () => {
+          state.selectedMood = mood.id;
+          showError('');
+          syncMoodSelectionUI();
+        });
+
+        optionBtn.addEventListener('keydown', (event) => {
+          if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {
+            event.preventDefault();
+            const nextIndex = (index + 1) % MOODS.length;
+            const nextBtn = moodOptionsEl.children[nextIndex];
+            state.selectedMood = MOODS[nextIndex].id;
+            showError('');
+            syncMoodSelectionUI();
+            if (nextBtn) nextBtn.focus();
+          } else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') {
+            event.preventDefault();
+            const prevIndex = (index - 1 + MOODS.length) % MOODS.length;
+            const prevBtn = moodOptionsEl.children[prevIndex];
+            state.selectedMood = MOODS[prevIndex].id;
+            showError('');
+            syncMoodSelectionUI();
+            if (prevBtn) prevBtn.focus();
+          }
+        });
+
+        moodOptionsEl.appendChild(optionBtn);
+      });
+    };
+
+    const syncMoodSelectionUI = () => {
+      const buttons = moodOptionsEl.querySelectorAll('.mood-option');
+      buttons.forEach((btn) => {
+        const isChecked = btn.dataset.moodId === state.selectedMood;
+        btn.setAttribute('aria-checked', isChecked ? 'true' : 'false');
+      });
+    };
+
+    const syncEditor = () => {
+      const existing = state.entries[state.selectedDateKey];
+      editorDateHeadingEl.textContent = formatIndonesianDate(state.selectedDateKey);
+      showError('');
+
+      if (existing) {
+        state.selectedMood = existing.mood;
+        noteInputEl.value = existing.note || '';
+        state.lastValidNote = noteInputEl.value;
+        deleteBtn.hidden = false;
+      } else {
+        state.selectedMood = null;
+        noteInputEl.value = '';
+        state.lastValidNote = '';
+        deleteBtn.hidden = true;
+      }
+
+      syncMoodSelectionUI();
+      updateCharCounter(noteInputEl.value);
+    };
+
+    const scrollToEditorOnMobile = () => {
+      if (window.innerWidth >= 1024 || !editorCardEl) {
+        return;
+      }
+      const rect = editorCardEl.getBoundingClientRect();
+      const inViewport = rect.top >= 0 && rect.bottom <= window.innerHeight;
+      if (!inViewport) {
+        editorCardEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    };
+
+    const renderCalendar = () => {
+      const grid = buildMonthGrid(state.viewYear, state.viewMonthIndex);
+      monthHeadingEl.textContent = grid.monthLabel;
+
+      const isCurrentMonth =
+        state.viewYear === todayYear && state.viewMonthIndex === todayMonthIndex;
+      todayBtn.disabled = isCurrentMonth;
+
+      calendarGridEl.innerHTML = '';
+
+      for (let i = 0; i < grid.leadingBlanks; i += 1) {
+        const spacer = document.createElement('div');
+        spacer.className = 'day-spacer';
+        spacer.setAttribute('aria-hidden', 'true');
+        calendarGridEl.appendChild(spacer);
+      }
+
+      for (const cell of grid.days) {
+        const isFuture = isFutureDate(cell.dateKey, state.todayKey);
+        const isToday = cell.dateKey === state.todayKey;
+        const isSelected = cell.dateKey === state.selectedDateKey;
+        const entry = isFuture ? null : state.entries[cell.dateKey];
+        const moodMeta = entry && MOOD_MAP[entry.mood] ? MOOD_MAP[entry.mood] : null;
+        const fullDateLabel = formatIndonesianDate(cell.dateKey);
+
+        if (isFuture) {
+          const futureEl = document.createElement('div');
+          futureEl.className = 'day-tile day-tile--future';
+          futureEl.setAttribute('aria-disabled', 'true');
+          futureEl.setAttribute('aria-label', `${fullDateLabel} — Tanggal masa depan terkunci`);
+
+          const numEl = document.createElement('span');
+          numEl.className = 'day-number';
+          numEl.textContent = String(cell.day);
+          futureEl.appendChild(numEl);
+
+          calendarGridEl.appendChild(futureEl);
+          continue;
+        }
+
+        const tileBtn = document.createElement('button');
+        tileBtn.type = 'button';
+        tileBtn.dataset.dateKey = cell.dateKey;
+        tileBtn.className = 'day-tile';
+
+        if (moodMeta) {
+          tileBtn.classList.add('day-tile--filled');
+          tileBtn.style.setProperty('--tile-bg', moodMeta.color);
+          tileBtn.style.setProperty('--tile-hover', moodMeta.hoverColor);
+          tileBtn.setAttribute('aria-label', `${fullDateLabel} — ${moodMeta.label}`);
+        } else {
+          tileBtn.classList.add('day-tile--empty');
+          tileBtn.setAttribute('aria-label', `${fullDateLabel} — Belum ada catatan`);
+        }
+
+        if (isToday) {
+          tileBtn.classList.add('day-tile--today');
+          tileBtn.setAttribute('aria-current', 'date');
+        }
+
+        if (isSelected) {
+          tileBtn.classList.add('day-tile--selected');
+        }
+        tileBtn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+
+        const numEl = document.createElement('span');
+        numEl.className = 'day-number';
+        numEl.textContent = String(cell.day);
+        tileBtn.appendChild(numEl);
+
+        if (moodMeta) {
+          const dotEl = document.createElement('span');
+          dotEl.className = 'day-dot';
+          dotEl.setAttribute('aria-hidden', 'true');
+          tileBtn.appendChild(dotEl);
+        }
+
+        tileBtn.addEventListener('mouseenter', () => {
+          if (moodMeta) {
+            showTooltipForTile(tileBtn, cell.dateKey);
+          } else {
+            hideTooltip();
+          }
+        });
+
+        tileBtn.addEventListener('focus', () => {
+          if (moodMeta) {
+            showTooltipForTile(tileBtn, cell.dateKey);
+          } else {
+            hideTooltip();
+          }
+        });
+
+        tileBtn.addEventListener('click', () => {
+          state.selectedDateKey = cell.dateKey;
+          syncEditor();
+          renderCalendar();
+          if (moodMeta) {
+            const refreshedTile = calendarGridEl.querySelector(
+              `[data-date-key="${cell.dateKey}"]`
+            );
+            if (refreshedTile) {
+              showTooltipForTile(refreshedTile, cell.dateKey);
+            }
+          } else {
+            hideTooltip();
+          }
+          scrollToEditorOnMobile();
+        });
+
+        calendarGridEl.appendChild(tileBtn);
+      }
+
+      for (let i = 0; i < grid.trailingBlanks; i += 1) {
+        const spacer = document.createElement('div');
+        spacer.className = 'day-spacer';
+        spacer.setAttribute('aria-hidden', 'true');
+        calendarGridEl.appendChild(spacer);
+      }
+    };
+
+    prevMonthBtn.addEventListener('click', () => {
+      if (state.viewMonthIndex === 0) {
+        state.viewYear -= 1;
+        state.viewMonthIndex = 11;
+      } else {
+        state.viewMonthIndex -= 1;
+      }
+      hideTooltip();
+      renderCalendar();
+    });
+
+    nextMonthBtn.addEventListener('click', () => {
+      if (state.viewMonthIndex === 11) {
+        state.viewYear += 1;
+        state.viewMonthIndex = 0;
+      } else {
+        state.viewMonthIndex += 1;
+      }
+      hideTooltip();
+      renderCalendar();
+    });
+
+    todayBtn.addEventListener('click', () => {
+      state.viewYear = todayYear;
+      state.viewMonthIndex = todayMonthIndex;
+      state.selectedDateKey = state.todayKey;
+      hideTooltip();
+      syncEditor();
+      renderCalendar();
+    });
+
+    if (calendarStageEl) {
+      calendarStageEl.addEventListener('mouseleave', hideTooltip);
+    }
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        hideTooltip();
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      if (state.activeTooltipDateKey) {
+        const activeTile = calendarGridEl.querySelector(
+          `[data-date-key="${state.activeTooltipDateKey}"]`
+        );
+        if (activeTile) {
+          positionTooltip(activeTile);
+        } else {
+          hideTooltip();
+        }
+      }
+    });
+
+    noteInputEl.addEventListener('paste', (event) => {
+      const clipboardData = event.clipboardData || window.clipboardData;
+      if (!clipboardData) {
+        return;
+      }
+      const pastedText = clipboardData.getData('text');
+      const start = noteInputEl.selectionStart ?? noteInputEl.value.length;
+      const end = noteInputEl.selectionEnd ?? noteInputEl.value.length;
+      const nextValue =
+        noteInputEl.value.slice(0, start) + pastedText + noteInputEl.value.slice(end);
+
+      if (getNoteLength(nextValue) > MAX_NOTE_LENGTH) {
+        event.preventDefault();
+        showError('Catatan maksimal 140 karakter. Teks yang ditempel melebihi batas.');
+      }
+    });
+
+    noteInputEl.addEventListener('input', () => {
+      const currentValue = noteInputEl.value;
+      if (getNoteLength(currentValue) > MAX_NOTE_LENGTH) {
+        noteInputEl.value = state.lastValidNote;
+        showError('Catatan maksimal 140 karakter.');
+        return;
+      }
+      state.lastValidNote = currentValue;
+      updateCharCounter(currentValue);
+      if (
+        formErrorEl.textContent.includes('140 karakter')
+      ) {
+        showError('');
+      }
+    });
+
+    entryFormEl.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const result = saveEntry(
+        window.localStorage,
+        {
+          date: state.selectedDateKey,
+          mood: state.selectedMood,
+          note: noteInputEl.value,
+        },
+        state.todayKey
+      );
+
+      if (!result.ok) {
+        showError(result.error);
+        return;
+      }
+
+      state.entries = result.entries;
+      showError('');
+      syncEditor();
+      renderCalendar();
+    });
+
+    deleteBtn.addEventListener('click', () => {
+      const result = deleteEntry(
+        window.localStorage,
+        state.selectedDateKey,
+        state.todayKey
+      );
+      if (result.ok) {
+        state.entries = result.entries;
+        hideTooltip();
+        syncEditor();
+        renderCalendar();
+      }
+    });
+
+    resetDemoBtn.addEventListener('click', () => {
+      const confirmed = window.confirm(
+        'Reset data dengan data demo bawaan? Data yang tersimpan saat ini akan digantikan.'
+      );
+      if (!confirmed) {
+        return;
+      }
+      const result = resetDemoData(window.localStorage, state.todayKey);
+      if (result.ok) {
+        state.entries = result.entries;
+        state.viewYear = todayYear;
+        state.viewMonthIndex = todayMonthIndex;
+        state.selectedDateKey = state.todayKey;
+        hideTooltip();
+        syncEditor();
+        renderCalendar();
+      }
+    });
+
+    todayDateLabelEl.textContent = formatShortIndonesianDate(state.todayKey);
+    renderMoodOptions();
+    syncEditor();
+    renderCalendar();
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initMoodPixelApp);
+  } else {
+    initMoodPixelApp();
+  }
+}
+
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     STORAGE_KEY,
