@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MoodPixel — Jurnal Suasana Hati Harian</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand-group">
+        <div class="brand-icon" aria-hidden="true">
+          <span class="brand-pixel brand-pixel--emerald"></span>
+          <span class="brand-pixel brand-pixel--cerulean"></span>
+          <span class="brand-pixel brand-pixel--ochre"></span>
+          <span class="brand-pixel brand-pixel--rose"></span>
+        </div>
+        <div class="brand-copy">
+          <div class="brand-title-row">
+            <h1 class="brand-title">MoodPixel</h1>
+            <span class="version-badge">v1.0 • Demo</span>
+          </div>
+          <p class="brand-subtitle">Jurnal suasana hati harian dalam satu piksel warna</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="today-pill" aria-live="polite">
+          <span class="today-dot" aria-hidden="true"></span>
+          <span class="today-pill-prefix">Hari ini:</span>
+          <span id="today-date-label" class="today-pill-date">-</span>
+        </div>
+        <button id="reset-demo-btn" class="btn btn-secondary" type="button">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span>Reset Demo Data</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="bento-grid">
+      <section class="bento-card calendar-card" aria-labelledby="month-heading">
+        <div class="calendar-toolbar">
+          <div class="calendar-heading-group">
+            <span class="eyebrow">KALENDER PIKSEL</span>
+            <h2 id="month-heading" class="month-heading">-</h2>
+          </div>
+
+          <div class="month-nav" role="group" aria-label="Navigasi bulan">
+            <button id="prev-month-btn" class="nav-icon-btn" type="button" aria-label="Bulan Sebelumnya">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+              </svg>
+            </button>
+            <button id="today-btn" class="nav-today-btn" type="button">Hari Ini</button>
+            <button id="next-month-btn" class="nav-icon-btn" type="button" aria-label="Bulan Berikutnya">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div id="calendar-stage" class="calendar-stage">
+          <div class="weekday-row" aria-hidden="true">
+            <div class="weekday-cell">SEN</div>
+            <div class="weekday-cell">SEL</div>
+            <div class="weekday-cell">RAB</div>
+            <div class="weekday-cell">KAM</div>
+            <div class="weekday-cell">JUM</div>
+            <div class="weekday-cell">SAB</div>
+            <div class="weekday-cell weekday-cell--sunday">MIN</div>
+          </div>
+
+          <div id="calendar-grid" class="calendar-grid" role="grid" aria-label="Kalender piksel suasana hati"></div>
+
+          <div id="day-tooltip" class="day-tooltip" role="tooltip" hidden>
+            <div class="tooltip-header">
+              <span id="tooltip-date" class="tooltip-date"></span>
+              <span class="tooltip-mood-badge">
+                <span id="tooltip-mood-dot" class="tooltip-mood-dot" aria-hidden="true"></span>
+                <span id="tooltip-mood-label"></span>
+              </span>
+            </div>
+            <p id="tooltip-note" class="tooltip-note"></p>
+          </div>
+        </div>
+      </section>
+
+      <aside id="editor-card" class="bento-card editor-card" aria-labelledby="editor-date-heading">
+        <div class="editor-header">
+          <span class="eyebrow">CATATAN HARIAN</span>
+          <h2 id="editor-date-heading" class="editor-date-heading">-</h2>
+        </div>
+
+        <form id="entry-form" class="entry-form" novalidate>
+          <div class="form-section">
+            <span id="mood-group-label" class="field-label">Pilih Suasana Hati</span>
+            <div id="mood-options" class="mood-options" role="radiogroup" aria-labelledby="mood-group-label"></div>
+          </div>
+
+          <div class="form-section">
+            <div class="note-label-row">
+              <label class="field-label" for="note-input">
+                Catatan Singkat <span class="field-label-optional">(Opsional)</span>
+              </label>
+              <span id="char-counter" class="char-counter" aria-live="polite">0/140</span>
+            </div>
+            <textarea
+              id="note-input"
+              class="note-textarea"
+              rows="3"
+              maxlength="140"
+              placeholder="Tulis momen singkat hari ini..."
+            ></textarea>
+          </div>
+
+          <p id="form-error" class="form-error" role="alert" hidden></p>
+
+          <div class="form-actions">
+            <button id="save-btn" class="btn btn-primary" type="submit">Simpan</button>
+            <button id="delete-btn" class="btn btn-danger" type="button" hidden>Hapus Entri</button>
+          </div>
+        </form>
+      </aside>
+    </main>
+
+    <footer class="app-footer">
+      MoodPixel • Jurnal suasana hati harian dalam satu piksel warna — tersimpan lokal di browser Anda.
+    </footer>
+  </div>
+</body>
+</html>
