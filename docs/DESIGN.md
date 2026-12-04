@@ -1,5 +1,3 @@
-Berikut adalah dokumen **`design.md`** yang siap disalin langsung ke repositori proyek **MoodPixel** dan digunakan sebagai referensi utama saat implementasi kode (`index.html`, `style.css`, dan `app.js`):
-
 ```markdown
 # DESIGN.md — MoodPixel
 
