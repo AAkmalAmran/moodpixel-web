@@ -1,7 +1,7 @@
 'use strict';
 
 const STORAGE_KEY = 'moodpixel_entries_v1';
-const MAX_NOTE_LENGTH = 140;
+const MAX_NOTE_LENGTH = 280;
 
 // Kategori mood
 const MOODS = [
