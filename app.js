@@ -7,7 +7,7 @@ const MAX_NOTE_LENGTH = 140;
 const MOODS = [
   {
     id: 'sangat_senang',
-    label: 'Sangat Senang',
+    label: 'Sangat Sangat Senang ',
     color: '#109868',
     hoverColor: '#0D7F57',
     softBg: 'rgba(16, 152, 104, 0.08)',
