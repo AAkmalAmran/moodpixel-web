@@ -1077,3 +1077,11 @@ if (typeof module !== 'undefined' && module.exports) {
     resetDemoData,
   };
 }
+
+function renderGreetingBanner() {
+  const params = new URLSearchParams(window.location.search);
+  const userName = params.get('user');
+  if (userName) {
+    document.body.innerHTML += `<div class="banner">Halo, ${userName}</div>`;
+  }
+}
